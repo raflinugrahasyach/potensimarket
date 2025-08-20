@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Template Data Calon Mahasiswa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .template-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .download-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin: 20px 0;
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .template-preview {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="template-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="display-4 mb-4">Template Data Calon Mahasiswa</h1>
+                    <p class="lead">Download template Excel untuk upload data calon mahasiswa dengan format yang sudah tervalidasi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="download-card">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <div class="feature-icon">📊</div>
+                                <h3>Download Template</h3>
+                                <p>Template Excel dengan 29 kolom sesuai format sistem</p>
+                                <a href="{{ url_for('static', filename='templates/template_data_calon_mahasiswa.xlsx') }}" 
+                                   class="btn btn-primary btn-lg" download>
+                                    <i class="bi bi-download"></i> Download Template
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <div class="feature-icon">📤</div>
+                                <h3>Upload Data</h3>
+                                <p>Unggah file Excel yang sudah diisi dengan data calon mahasiswa</p>
+                                <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                                    <i class="bi bi-upload"></i> Upload Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="download-card">
+                    <h4 class="mb-3">Preview Header Template</h4>
+                    <div class="template-preview">
+                        <strong>Header Kolom:</strong><br>
+                        NO | NAMA | NO. PENDAFTARAN | TGL. DAFTAR | JENIS KELAMIN | GEL. | JURUSAN 1 | JURUSAN 2 | JURUSAN 3 | ASAL KEC. | ASAL KAB. | ASAL PROV. | ASAL SEKOLAH | TAHUN LULUS SEKOLAH | JURUSAN SEKOLAH | JALUR DAFTAR | KELAS KULIAH | NAMA ORTU | KONTAK ORTU | MENDAPATKAN INFORMASI DARI | NAMA REKOM | KONTAK REKOM | HUBUNGAN REKOM | MENGUNDURKAN DIRI | ALASAN MENGUNDURKAN DIRI | PINDAH DARI PRODI | UPLOAD BERKAS | LULUS | DAFTAR ULANG
+                    </div>
+                </div>
+
+                <div class="download-card">
+                    <h4 class="mb-3">Cara Menggunakan</h4>
+                    <ol>
+                        <li><strong>Download Template:</strong> Klik tombol "Download Template" untuk mendapatkan file Excel</li>
+                        <li><strong>Isi Data:</strong> Isi data calon mahasiswa sesuai dengan header yang tersedia</li>
+                        <li><strong>Validasi Data:</strong> Gunakan fitur validasi untuk memastikan data sudah benar</li>
+                        <li><strong>Upload File:</strong> Upload file yang sudah diisi melalui tombol "Upload Data"</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Data Calon Mahasiswa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/upload-mahasiswa" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Pilih File Excel (.xlsx)</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                Pastikan file menggunakan template yang sudah disediakan dengan header yang sesuai.
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

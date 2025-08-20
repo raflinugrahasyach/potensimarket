@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prediksi Potensi - Universitas Abdurrab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <style>
+      .prediction-form {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border: 1px solid #ddd;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      .form-group select,
+      .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 10px;
+      }
+      .btn-primary:hover {
+        background-color: #0056b3;
+      }
+      .btn-primary:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+      }
+      .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+      }
+      .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+      }
+      .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+      }
+      .alert-info {
+        color: #0c5460;
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+      }
+      .history-section {
+        margin-top: 40px;
+      }
+      .btn-small {
+        padding: 5px 10px;
+        font-size: 12px;
+        margin: 0 2px;
+      }
+      .btn-view {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      .btn-delete {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 2s linear infinite;
+        margin: 0 auto;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="sidebar-toggle" />
+
+    <nav class="sidebar">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('prediksi_potensi') }}" class="active"
+        >Prediksi Potensi</a
+      >
+      <a href="{{ url_for('data_calon_mahasiswa') }}">Data Mahasiswa</a>
+      <a href="{{ url_for('laporan_dan_statistik') }}">Laporan & Statistik</a>
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+
+    <main class="main-content">
+      <div class="container">
+        <header>
+          <label for="sidebar-toggle" class="hamburger">
+            <svg viewBox="0 0 32 32">
+              <path
+                class="line line-top-bottom"
+                d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+              ></path>
+              <path class="line" d="M7 16 27 16"></path>
+            </svg>
+          </label>
+          <h1>Prediksi Potensi Pendaftaran</h1>
+        </header>
+
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Form Analisis Prediksi -->
+        <div class="prediction-form">
+          <h3>🤖 Analisis Prediksi Komprehensif dengan Random Forest</h3>
+          <div
+            class="info-section"
+            style="
+              background: #e7f3ff;
+              padding: 15px;
+              border-radius: 5px;
+              margin-bottom: 20px;
+            "
+          >
+            <h4>📊 Tentang Sistem Prediksi Komprehensif</h4>
+            <p>
+              <strong>Algoritma:</strong> Random Forest Ensemble - 9 model
+              Random Forest terintegrasi yang menggunakan multiple decision
+              trees untuk prediksi yang sangat akurat dan komprehensif.
+            </p>
+
+            <div
+              style="
+                background: #f8f9fa;
+                padding: 10px;
+                border-radius: 5px;
+                margin: 10px 0;
+              "
+            >
+              <h5>🎯 9 Jenis Prediksi yang Dihasilkan:</h5>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: 1fr 1fr;
+                  gap: 10px;
+                  font-size: 14px;
+                "
+              >
+                <div>
+                  <strong>1. 🗺️ Prediksi Potensi Wilayah</strong><br />
+                  <small
+                    >Menganalisis potensi pendaftaran berdasarkan kecamatan,
+                    kabupaten, dan jalur pendaftaran</small
+                  >
+                </div>
+                <div>
+                  <strong>2. 👥 Prediksi Berdasarkan Gender</strong><br />
+                  <small
+                    >Memprediksi jumlah pendaftar laki-laki dan perempuan per
+                    wilayah</small
+                  >
+                </div>
+                <div>
+                  <strong>3. 🎓 Prediksi Kelulusan</strong><br />
+                  <small
+                    >Memperkirakan tingkat kelulusan dan daftar ulang
+                    mahasiswa</small
+                  >
+                </div>
+                <div>
+                  <strong>4. 🛤️ Prediksi Jalur Pendaftaran</strong><br />
+                  <small
+                    >Menganalisis potensi berdasarkan jalur pendaftaran yang
+                    dipilih</small
+                  >
+                </div>
+                <div>
+                  <strong>5. ⚠️ Prediksi Dropout</strong><br />
+                  <small
+                    >Memperkirakan kemungkinan mahasiswa mengundurkan
+                    diri</small
+                  >
+                </div>
+                <div>
+                  <strong>6. 🎯 Kesesuaian Jurusan</strong><br />
+                  <small
+                    >Menganalisis relevansi pilihan jurusan dengan latar
+                    belakang sekolah</small
+                  >
+                </div>
+                <div>
+                  <strong>7. 💬 Pengaruh Rekomendasi</strong><br />
+                  <small
+                    >Menganalisis dampak rekomendasi terhadap keputusan
+                    pendaftaran</small
+                  >
+                </div>
+                <div>
+                  <strong>8. 🏫 Prediksi Kelas Kuliah</strong><br />
+                  <small
+                    >Memprediksi pilihan kelas berdasarkan jalur dan data
+                    pribadi</small
+                  >
+                </div>
+                <div>
+                  <strong>9. 🔄 Prediksi Pindah Prodi</strong><br />
+                  <small
+                    >Memperkirakan kemungkinan mahasiswa pindah program
+                    studi</small
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #fff3cd;
+                padding: 10px;
+                border-radius: 5px;
+                margin: 10px 0;
+              "
+            >
+              <h5>📋 Data yang Dianalisis:</h5>
+              <div style="font-size: 14px; columns: 2">
+                <ul style="margin: 0; padding-left: 20px">
+                  <li>Asal Kecamatan, Kabupaten, Provinsi</li>
+                  <li>Jenis Kelamin</li>
+                  <li>Asal Sekolah & Jurusan Sekolah</li>
+                  <li>Tahun Lulus Sekolah</li>
+                  <li>Pilihan Jurusan (1, 2, 3)</li>
+                  <li>Jalur Pendaftaran</li>
+                  <li>Kelas Kuliah</li>
+                  <li>Status Kelulusan</li>
+                  <li>Data Rekomendasi</li>
+                  <li>Riwayat Pindah Prodi</li>
+                </ul>
+              </div>
+            </div>
+
+            <div
+              style="
+                background: #d4edda;
+                padding: 10px;
+                border-radius: 5px;
+                margin: 10px 0;
+              "
+            >
+              <h5>✅ Hasil yang Ditampilkan:</h5>
+              <ul style="font-size: 14px; margin: 0">
+                <li>
+                  <strong>Peta Interaktif:</strong> Visualisasi wilayah dengan
+                  tingkat potensi (Tinggi/Sedang/Rendah)
+                </li>
+                <li>
+                  <strong>Prediksi Numerik:</strong> Estimasi jumlah pendaftar
+                  per wilayah dan gender
+                </li>
+                <li>
+                  <strong>Analisis Risiko:</strong> Tingkat dropout dan
+                  kemungkinan pindah prodi
+                </li>
+                <li>
+                  <strong>Rekomendasi Strategis:</strong> Saran untuk fokus
+                  pemasaran dan rekrutmen
+                </li>
+                <li>
+                  <strong>Confidence Level:</strong> Tingkat keyakinan model
+                  (0-100%)
+                </li>
+              </ul>
+            </div>
+
+            <p style="margin-top: 15px">
+              <strong>⚡ Persyaratan Data:</strong> Sistem memerlukan minimal 2
+              tahun data historis untuk training model. Semakin lengkap data,
+              semakin akurat prediksi yang dihasilkan.
+            </p>
+          </div>
+
+          <form id="predictionForm">
+            <div class="form-group">
+              <label for="targetYear"
+                >Tahun Target Prediksi (fleksibel - hingga 100 tahun ke depan
+                dan ke belakang):</label
+              >
+              <input
+                type="number"
+                id="targetYear"
+                name="targetYear"
+                min="1924"
+                max="2124"
+                value="2025"
+                placeholder="Contoh: 2025, 2050, 2100, atau tahun masa lalu seperti 2020, 2015"
+                required
+              />
+              <small style="color: #666; font-size: 12px">
+                * Rentang tahun: 1924 - 2124 (100 tahun ke belakang dan ke depan
+                dari tahun saat ini)
+              </small>
+              <small
+                style="
+                  color: #28a745;
+                  font-size: 12px;
+                  display: block;
+                  margin-top: 5px;
+                "
+              >
+                ✅ Sistem dapat menganalisis data terdahulu yang jauh selama
+                data tersedia dan syarat lengkap
+              </small>
+              <small
+                style="
+                  color: #007bff;
+                  font-size: 12px;
+                  display: block;
+                  margin-top: 5px;
+                "
+              >
+                📊 Prediksi untuk tahun masa lalu berguna untuk validasi model
+                dan analisis historis
+              </small>
+              <small
+                style="
+                  color: #dc3545;
+                  font-size: 12px;
+                  display: block;
+                  margin-top: 5px;
+                "
+              >
+                ⚠️ Prediksi hanya dapat dihasilkan jika data historis mencukupi
+                dan syarat lengkap
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="analysisName">Nama Analisis:</label>
+              <input
+                type="text"
+                id="analysisName"
+                name="analysisName"
+                placeholder="Contoh: Prediksi Potensi 2025"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary" id="runAnalysisBtn">
+              Jalankan Analisis Prediksi
+            </button>
+          </form>
+
+          <!-- Loading Indicator -->
+          <div id="loadingIndicator" class="loading">
+            <div class="spinner"></div>
+            <p>Sedang menjalankan analisis prediksi...</p>
+          </div>
+        </div>
+
+        <!-- Riwayat Analisis -->
+        <div class="history-section">
+          <h3>Riwayat Analisis Prediksi</h3>
+          <div class="table-area">
+            <table id="historyTable">
+              <thead>
+                <tr>
+                  <th>Nama Analisis</th>
+                  <th>Tahun Target</th>
+                  <th>Tanggal Analisis</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <!-- Data akan dimuat via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Info: Pemetaan hanya tersedia setelah analisis -->
+        <div
+          class="info-section"
+          style="
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+          "
+        >
+          <h4>ℹ️ Informasi Penting - Akses Hasil Analisis</h4>
+          <p>
+            <strong
+              >🚫 Hasil Analisis Hanya Tersedia Setelah Menjalankan
+              Prediksi</strong
+            ><br />
+            Hasil pemetaan wilayah dan analisis prediksi
+            <strong>HANYA</strong> dapat dilihat setelah menjalankan analisis
+            prediksi komprehensif di halaman ini.
+          </p>
+          <div
+            style="
+              background: #e7f3ff;
+              padding: 10px;
+              border-radius: 5px;
+              margin: 10px 0;
+            "
+          >
+            <h5>📋 Cara Melihat Hasil Analisis:</h5>
+            <ol style="margin: 5px 0; padding-left: 20px">
+              <li>
+                <strong>Jalankan Analisis:</strong> Isi form di atas dan klik
+                "Jalankan Analisis Prediksi"
+              </li>
+              <li>
+                <strong>Otomatis Terbuka:</strong> Sistem akan membuka halaman
+                hasil analisis di tab baru
+              </li>
+              <li>
+                <strong>Akses Riwayat:</strong> Gunakan tombol "Lihat" pada
+                tabel riwayat untuk melihat hasil analisis sebelumnya
+              </li>
+            </ol>
+          </div>
+          <div
+            style="
+              background: #d4edda;
+              padding: 10px;
+              border-radius: 5px;
+              margin: 10px 0;
+            "
+          >
+            <h5>🎯 Yang Akan Ditampilkan di Hasil Analisis:</h5>
+            <ul style="margin: 5px 0; padding-left: 20px; font-size: 14px">
+              <li>
+                <strong>Peta Interaktif:</strong> Visualisasi wilayah dengan
+                tingkat potensi (Tinggi/Sedang/Rendah)
+              </li>
+              <li>
+                <strong>9 Jenis Prediksi:</strong> Hasil lengkap dari semua
+                model Random Forest dengan status ketersediaan
+              </li>
+              <li>
+                <strong>Statistik Komprehensif:</strong> Analisis mendalam per
+                wilayah dengan confidence level
+              </li>
+              <li>
+                <strong>Grafik Analisis:</strong> Chart distribusi dan statistik
+                hasil prediksi
+              </li>
+              <li>
+                <strong>Notifikasi Detail:</strong> Penjelasan jelas untuk
+                setiap hasil yang tidak tersedia beserta alasannya
+              </li>
+            </ul>
+          </div>
+          <div
+            style="
+              background: #f8d7da;
+              padding: 10px;
+              border-radius: 5px;
+              margin: 10px 0;
+              border-left: 3px solid #dc3545;
+            "
+          >
+            <h5 style="color: #721c24">⚠️ Kondisi Hasil Tidak Tersedia:</h5>
+            <ul
+              style="
+                margin: 5px 0;
+                padding-left: 20px;
+                font-size: 13px;
+                color: #721c24;
+              "
+            >
+              <li>
+                <strong>Data Tidak Mencukupi:</strong> Jika data historis kurang
+                dari minimal yang diperlukan
+              </li>
+              <li>
+                <strong>Kolom Data Hilang:</strong> Jika kolom yang dibutuhkan
+                untuk prediksi tertentu tidak ada
+              </li>
+              <li>
+                <strong>Data Tidak Valid:</strong> Jika format atau isi data
+                tidak sesuai standar
+              </li>
+              <li>
+                <strong>Tahun Target Tidak Didukung:</strong> Jika tahun target
+                terlalu jauh dari data yang tersedia
+              </li>
+            </ul>
+            <p style="color: #721c24; font-weight: bold; margin-top: 10px">
+              📋 Sistem akan menampilkan notifikasi detail untuk setiap jenis
+              prediksi yang tidak dapat dihasilkan beserta alasan spesifiknya.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <p>&copy; 2024 Universitas Abdurrab. All rights reserved.</p>
+    </footer>
+
+    <script>
+      // Load history saat halaman dimuat
+      document.addEventListener("DOMContentLoaded", function () {
+        loadPredictionHistory();
+      });
+
+      // Handle form submission
+      document
+        .getElementById("predictionForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          runPredictionAnalysis();
+        });
+
+      function showAlert(message, type = "info") {
+        const alertContainer = document.getElementById("alertContainer");
+        const alertDiv = document.createElement("div");
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.innerHTML = message;
+
+        alertContainer.innerHTML = "";
+        alertContainer.appendChild(alertDiv);
+
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+          alertDiv.remove();
+        }, 5000);
+      }
+
+      function runPredictionAnalysis() {
+        const targetYear = document.getElementById("targetYear").value;
+        const analysisName = document.getElementById("analysisName").value;
+        const runBtn = document.getElementById("runAnalysisBtn");
+        const loadingIndicator = document.getElementById("loadingIndicator");
+
+        if (!targetYear || !analysisName) {
+          showAlert("Mohon lengkapi semua field!", "danger");
+          return;
+        }
+
+        // Show loading
+        runBtn.disabled = true;
+        loadingIndicator.style.display = "block";
+
+        // Send request to backend
+        fetch("/run_prediction_analysis", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            target_year: parseInt(targetYear),
+            analysis_name: analysisName,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            // Hide loading
+            runBtn.disabled = false;
+            loadingIndicator.style.display = "none";
+
+            if (data.success) {
+              showAlert(data.message, "success");
+              // Reset form but keep default values
+              document.getElementById("targetYear").value = "2025";
+              document.getElementById("analysisName").value = "";
+              // Reload history
+              loadPredictionHistory();
+
+              // Open pemetaan wilayah in new tab with results
+              if (data.analysis_id) {
+                window.open(
+                  `/view_prediction_result/${data.analysis_id}`,
+                  "_blank"
+                );
+              }
+            } else {
+              showAlert(data.message, "danger");
+            }
+          })
+          .catch((error) => {
+            runBtn.disabled = false;
+            loadingIndicator.style.display = "none";
+            showAlert(
+              "Terjadi kesalahan saat menjalankan analisis: " + error.message,
+              "danger"
+            );
+          });
+      }
+
+      function loadPredictionHistory() {
+        fetch("/get_prediction_history")
+          .then((response) => response.json())
+          .then((data) => {
+            const tbody = document.getElementById("historyTableBody");
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+              tbody.innerHTML =
+                '<tr><td colspan="5" style="text-align: center;">Belum ada riwayat analisis</td></tr>';
+              return;
+            }
+
+            data.forEach((item) => {
+              const row = document.createElement("tr");
+              const analysisDate = new Date(
+                item.analysis_date
+              ).toLocaleDateString("id-ID");
+
+              row.innerHTML = `
+              <td>${item.analysis_name}</td>
+              <td>${item.target_year}</td>
+              <td>${analysisDate}</td>
+              <td><span class="badge badge-success">${item.status}</span></td>
+              <td>
+                <button class="btn-small btn-view" onclick="viewPredictionResult(${item.id})">Lihat</button>
+                <button class="btn-small btn-delete" onclick="deletePredictionResult(${item.id})">Hapus</button>
+              </td>
+            `;
+              tbody.appendChild(row);
+            });
+          })
+          .catch((error) => {
+            console.error("Error loading history:", error);
+          });
+      }
+
+      function viewPredictionResult(analysisId) {
+        // Open pemetaan wilayah in new tab with specific analysis results
+        window.open(`/view_prediction_result/${analysisId}`, "_blank");
+      }
+
+      function deletePredictionResult(analysisId) {
+        if (confirm("Apakah Anda yakin ingin menghapus hasil analisis ini?")) {
+          fetch(`/delete_prediction_result/${analysisId}`, {
+            method: "DELETE",
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                showAlert("Hasil analisis berhasil dihapus", "success");
+                loadPredictionHistory();
+              } else {
+                showAlert(
+                  "Gagal menghapus hasil analisis: " + data.message,
+                  "danger"
+                );
+              }
+            })
+            .catch((error) => {
+              showAlert("Terjadi kesalahan: " + error.message, "danger");
+            });
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Universitas Abdurrab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <input type="checkbox" id="sidebar-toggle" />
+
+    <nav class="sidebar">
+      <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+      <a href="{{ url_for('prediksi_potensi') }}">Prediksi Potensi</a>
+      <a href="{{ url_for('data_calon_mahasiswa') }}">Data Mahasiswa</a>
+      <a href="{{ url_for('laporan_dan_statistik') }}">Laporan & Statistik</a>
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+
+    <main class="main-content">
+      <div class="container">
+        <header>
+          <label for="sidebar-toggle" class="hamburger">
+            <svg viewBox="0 0 32 32">
+              <path
+                class="line line-top-bottom"
+                d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+              ></path>
+              <path class="line" d="M7 16 27 16"></path>
+            </svg>
+          </label>
+          <h1>Dashboard</h1>
+        </header>
+        <div class="info-boxes">
+          <div class="info-box">
+            <h3>Jumlah Calon Mahasiswa</h3>
+            <p>{{ total_students }}</p>
+          </div>
+          <div class="info-box">
+            <h3>Pendaftaran Tertinggi</h3>
+            <p>{{ top_region }}</p>
+          </div>
+        </div>
+        <div class="table-area">
+          <h3>Data Calon Mahasiswa yang Telah Diunggah</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Nama File</th>
+                <th>Tanggal Unggah</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for file in student_files %}
+              <tr>
+                <td>{{ file.filename }}</td>
+                <td>{{ file.created_at.split(' ')[0] }}</td>
+                <td>
+                  <a
+                    href="{{ url_for('download_student_file', file_id=file.id) }}"
+                    class="btn btn-secondary"
+                    >Download</a
+                  >
+                  <form
+                    action="{{ url_for('delete_student_file', file_id=file.id) }}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-danger"
+                      onclick="return confirm('Apakah Anda yakin ingin menghapus file ini dan data terkait?');"
+                    >
+                      Hapus
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="3">Belum ada data yang diunggah.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <p>&copy; 2024 Universitas Abdurrab. All rights reserved.</p>
+    </footer>
+  </body>
+</html>

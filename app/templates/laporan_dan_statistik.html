@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan dan Statistik - Universitas Abdurrab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <input type="checkbox" id="sidebar-toggle" />
+
+    <nav class="sidebar">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('prediksi_potensi') }}">Prediksi Potensi</a>
+      <a href="{{ url_for('data_calon_mahasiswa') }}">Data Mahasiswa</a>
+      <a href="{{ url_for('laporan_dan_statistik') }}" class="active"
+        >Laporan & Statistik</a
+      >
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+
+    <main class="main-content">
+      <div class="container">
+        <header>
+          <label for="sidebar-toggle" class="hamburger">
+            <svg viewBox="0 0 32 32">
+              <path
+                class="line line-top-bottom"
+                d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+              ></path>
+              <path class="line" d="M7 16 27 16"></path>
+            </svg>
+          </label>
+          <h1>Laporan dan Statistik</h1>
+        </header>
+        <div class="upload-section">
+          <h3>Unggah Laporan Baru (PDF)</h3>
+          <form
+            action="{{ url_for('unggah_laporan') }}"
+            method="post"
+            enctype="multipart/form-data"
+          >
+            <input type="file" name="file" accept=".pdf" required />
+            <button type="submit" class="btn">Unggah Laporan</button>
+          </form>
+          {% with messages = get_flashed_messages() %} {% if messages %}
+          <div class="flash-messages">
+            <ul>
+              {% for message in messages %}
+              <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %} {% endwith %}
+        </div>
+
+        <div class="table-area">
+          <h3>Daftar Laporan</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Nama File</th>
+                <th>Tanggal Unggah</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for report in reports %}
+              <tr>
+                <td>{{ report.filename }}</td>
+                <td>{{ report.created_at.split(' ')[0] }}</td>
+                <td>
+                  <a
+                    href="{{ url_for('lihat_laporan', laporan_id=report.id) }}"
+                    target="_blank"
+                    class="btn btn-secondary"
+                    >Lihat</a
+                  >
+                  <a
+                    href="{{ url_for('unduh_laporan', laporan_id=report.id) }}"
+                    class="btn"
+                    >Download</a
+                  >
+                  <form
+                    action="{{ url_for('hapus_laporan', laporan_id=report.id) }}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-danger"
+                      onclick="return confirm('Anda yakin ingin menghapus laporan ini?');"
+                    >
+                      Hapus
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="3">Belum ada laporan yang diunggah.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <p>&copy; 2024 Universitas Abdurrab. All rights reserved.</p>
+    </footer>
+  </body>
+</html>

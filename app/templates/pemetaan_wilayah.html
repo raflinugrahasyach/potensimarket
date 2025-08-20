@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pemetaan Wilayah - Universitas Abdurrab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    />
+    <style>
+      #map {
+        height: 500px;
+        width: 100%;
+      }
+      .info {
+        padding: 10px;
+        background: #f9f9f9;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .legend {
+        line-height: 18px;
+        color: #555;
+        background-color: white;
+        padding: 6px 8px;
+        border-radius: 5px;
+      }
+      .legend i {
+        width: 18px;
+        height: 18px;
+        float: left;
+        margin-right: 8px;
+        opacity: 0.7;
+      }
+      .chart-container {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        gap: 20px;
+      }
+      .chart-box {
+        flex: 1;
+        min-width: 320px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="sidebar-toggle" />
+
+    <nav class="sidebar">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('prediksi_potensi') }}" class="active"
+        >Prediksi Potensi</a
+      >
+      <a href="{{ url_for('data_calon_mahasiswa') }}">Data Mahasiswa</a>
+      <a href="{{ url_for('laporan_dan_statistik') }}">Laporan & Statistik</a>
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+
+    <main class="main-content">
+      <div class="container">
+        <header>
+          <label for="sidebar-toggle" class="hamburger">
+            <svg viewBox="0 0 32 32">
+              <path
+                class="line line-top-bottom"
+                d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+              ></path>
+              <path class="line" d="M7 16 27 16"></path>
+            </svg>
+          </label>
+          <h1>Pemetaan Wilayah Potensi Calon Mahasiswa</h1>
+        </header>
+        <!-- Info Section - akan diupdate berdasarkan ketersediaan data -->
+        <div class="info" id="infoSection">
+          <h4>🤖 Hasil Analisis Prediksi Random Forest</h4>
+          <div id="predictionInfo">
+            <!-- Akan diisi oleh JavaScript berdasarkan ketersediaan data -->
+          </div>
+        </div>
+        <!-- Map Container -->
+        <div id="mapContainer">
+          <div id="map"></div>
+        </div>
+
+        <!-- No Data Message (hidden by default) -->
+        <div
+          id="noDataMessage"
+          style="
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 20px 0;
+          "
+        >
+          <h3 style="color: #6c757d">📊 Tidak Ada Hasil Prediksi</h3>
+          <p style="color: #6c757d; font-size: 16px">
+            Halaman pemetaan wilayah menampilkan hasil analisis prediksi
+            menggunakan algoritma Random Forest.
+          </p>
+          <p style="color: #6c757d">
+            Untuk melihat pemetaan wilayah, silakan jalankan analisis prediksi
+            terlebih dahulu di halaman
+            <a
+              href="{{ url_for('prediksi_potensi') }}"
+              style="color: #007bff; text-decoration: none"
+              >Prediksi Potensi</a
+            >.
+          </p>
+          <div
+            style="
+              background: #e9ecef;
+              padding: 15px;
+              border-radius: 5px;
+              margin-top: 20px;
+              text-align: left;
+            "
+          >
+            <h5 style="color: #495057">
+              ℹ️ Yang Akan Ditampilkan Setelah Analisis:
+            </h5>
+            <ul style="color: #6c757d; text-align: left">
+              <li>
+                <strong>Peta Interaktif:</strong> Visualisasi wilayah dengan
+                marker berwarna berdasarkan tingkat potensi
+              </li>
+              <li>
+                <strong>Prediksi Jumlah Pendaftar:</strong> Estimasi calon
+                mahasiswa per wilayah
+              </li>
+              <li>
+                <strong>Klasifikasi Potensi:</strong> Tinggi (Hijau), Sedang
+                (Oranye), Rendah (Merah)
+              </li>
+              <li>
+                <strong>Grafik Analisis:</strong> Chart distribusi dan statistik
+                hasil prediksi
+              </li>
+              <li>
+                <strong>Tingkat Keyakinan:</strong> Confidence level dari model
+                Random Forest
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Detailed Results Status for 9 Prediction Types -->
+        <div id="predictionStatusSection" style="display: none; margin: 20px 0">
+          <div
+            style="
+              background: #f8f9fa;
+              padding: 20px;
+              border-radius: 8px;
+              border-left: 4px solid #007bff;
+            "
+          >
+            <h4 style="color: #495057; margin-bottom: 15px">
+              📋 Status 9 Jenis Prediksi Random Forest
+            </h4>
+            <div
+              id="predictionStatusGrid"
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                font-size: 14px;
+              "
+            >
+              <!-- Status akan diisi oleh JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div id="chartsSection" style="display: none">
+          <div
+            class="info"
+            style="
+              margin-top: 40px;
+              text-align: center;
+              background: transparent;
+              border: none;
+            "
+          >
+            <h3>📈 Analisis Grafik Hasil Prediksi</h3>
+            <p>
+              Grafik berikut memberikan ringkasan visual dari potensi wilayah
+              yang telah dipetakan menggunakan algoritma Random Forest. Gunakan
+              analisis ini untuk memahami distribusi dan fokus pada area yang
+              paling menjanjikan.
+            </p>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-box">
+              <h4>Jumlah Wilayah per Kategori Potensi</h4>
+              <canvas id="potentialBarChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <h4>Distribusi Potensi (Persentase)</h4>
+              <canvas id="potentialPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Universitas Abdurrab. All rights reserved.</p>
+    </footer>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+      // Initialize the map
+      var map = L.map("map").setView([0.5071, 101.4478], 10);
+
+      // Add a tile layer from OpenStreetMap
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      // Data hasil prediksi - bisa dari server atau null
+      var predictionData = {{ prediction_data | tojson | safe if prediction_data else 'null' }};
+      var analysisInfo = {{ analysis_info | tojson | safe if analysis_info else 'null' }};
+
+  
+      console.log('=== PEMETAAN WILAYAH DEBUG ===');
+      console.log('predictionData:', predictionData);
+      console.log('analysisInfo:', analysisInfo);
+
+      // Check if we have prediction data
+      var hasData = predictionData && predictionData.regions && predictionData.regions.length > 0;
+      console.log('hasData result:', hasData);
+
+      if (!hasData) {
+        console.log('No data detected - showing no data message');
+        // Show no data message and hide map/charts
+        document.getElementById('noDataMessage').style.display = 'block';
+        document.getElementById('mapContainer').style.display = 'none';
+        document.getElementById('chartsSection').style.display = 'none';
+
+        // Update info section
+        document.getElementById('predictionInfo').innerHTML =
+          '<div style="background: #f8d7da; padding: 15px; border-radius: 5px; color: #721c24;">' +
+          '<strong>⚠️ Tidak Ada Data Prediksi</strong><br>' +
+          'Halaman ini menampilkan hasil analisis prediksi menggunakan algoritma Random Forest. ' +
+          'Silakan jalankan analisis prediksi terlebih dahulu untuk melihat pemetaan wilayah.' +
+          '</div>';
+
+        return; // Stop execution here
+      }
+
+
+      // If we have data, show the map and charts
+      document.getElementById('noDataMessage').style.display = 'none';
+      document.getElementById('mapContainer').style.display = 'block';
+      document.getElementById('chartsSection').style.display = 'block';
+      document.getElementById('predictionStatusSection').style.display = 'block';
+
+      // Generate prediction status for 9 types
+      generatePredictionStatus(predictionData);
+
+      // Update header jika ada info analisis
+      if (analysisInfo) {
+        document.querySelector('h1').innerHTML =
+          'Pemetaan Wilayah - ' + analysisInfo.name + ' (Tahun ' + analysisInfo.target_year + ')';
+
+        // Update info section dengan detail analisis
+        var analysisInfoHtml = '<div style="background: #d4edda; padding: 15px; margin-bottom: 15px; border-radius: 5px; color: #155724;">' +
+          '<strong>✅ Hasil Analisis Tersedia</strong><br>' +
+          '<strong>Nama Analisis:</strong> ' + analysisInfo.name + '<br>' +
+          '<strong>Tahun Target:</strong> ' + analysisInfo.target_year + '<br>' +
+          '<strong>Tanggal Analisis:</strong> ' + new Date(analysisInfo.date).toLocaleDateString('id-ID') +
+          '</div>';
+
+        analysisInfoHtml += '<div style="background: #e7f3ff; padding: 15px; border-radius: 5px;">' +
+          '<p><strong>🎯 Fungsi dan Penjelasan Hasil:</strong></p>' +
+          '<ul>' +
+          '<li><strong style="color: green">🟢 Potensi Tinggi:</strong> Wilayah dengan prediksi pendaftar tinggi dan tingkat keyakinan model yang baik. Prioritas utama untuk strategi pemasaran.</li>' +
+          '<li><strong style="color: orange">🟠 Potensi Sedang:</strong> Wilayah dengan prediksi pendaftar moderat. Memerlukan strategi pemasaran yang disesuaikan.</li>' +
+          '<li><strong style="color: red">🔴 Potensi Rendah:</strong> Wilayah dengan prediksi pendaftar rendah. Memerlukan strategi promosi khusus dan intensif.</li>' +
+          '</ul>' +
+          '<p><strong>📊 Cara Membaca Hasil:</strong></p>' +
+          '<ul>' +
+          '<li><strong>Prediksi Pendaftar:</strong> Estimasi jumlah calon mahasiswa berdasarkan data historis</li>' +
+          '<li><strong>Tingkat Keyakinan:</strong> Confidence level model Random Forest (0-100%)</li>' +
+          '<li><strong>Marker Size:</strong> Ukuran marker menunjukkan tingkat potensi (besar = tinggi)</li>' +
+          '</ul>' +
+          '</div>';
+
+        document.getElementById('predictionInfo').innerHTML = analysisInfoHtml;
+      } else {
+        // Default info jika tidak ada analysis info
+        document.getElementById('predictionInfo').innerHTML =
+          '<div style="background: #e7f3ff; padding: 15px; border-radius: 5px;">' +
+          '<p>Peta ini menampilkan visualisasi hasil prediksi dari model Random Forest untuk mengidentifikasi wilayah dengan potensi calon mahasiswa baru.</p>' +
+          '<p><strong>Legenda Warna:</strong></p>' +
+          '<ul>' +
+          '<li><strong style="color: green">Hijau:</strong> Potensi Tinggi</li>' +
+          '<li><strong style="color: orange">Oranye:</strong> Potensi Sedang</li>' +
+          '<li><strong style="color: red">Merah:</strong> Potensi Rendah</li>' +
+          '</ul>' +
+          '</div>';
+      }
+
+      // Data wilayah dari hasil prediksi
+      var regions = predictionData.regions.map(function(region) {
+        return {
+          name: region.name,
+          lat: region.lat,
+          lon: region.lon,
+          potential: region.potential_level,
+          predicted_applicants: region.predicted_applicants,
+          confidence: region.confidence
+        };
+      });
+
+      // Add markers to the map
+      regions.forEach(function (region) {
+        var color;
+        var radius;
+
+        switch (region.potential) {
+          case "Tinggi":
+            color = "green";
+            radius = 12;
+            break;
+          case "Sedang":
+            color = "orange";
+            radius = 10;
+            break;
+          case "Rendah":
+            color = "red";
+            radius = 8;
+            break;
+        }
+
+        var marker = L.circleMarker([region.lat, region.lon], {
+          color: color,
+          radius: radius,
+          fillOpacity: 0.8,
+        }).addTo(map);
+
+        // Popup dengan informasi lengkap
+        var popupContent = "<b>" + region.name + "</b><br>" +
+                          "Potensi: " + region.potential;
+
+        if (region.predicted_applicants) {
+          popupContent += "<br>Prediksi Pendaftar: " + region.predicted_applicants;
+        }
+
+        if (region.confidence) {
+          popupContent += "<br>Tingkat Keyakinan: " + Math.round(region.confidence * 100) + "%";
+        }
+
+        marker.bindPopup(popupContent);
+      });
+
+      // Create a legend
+      var legend = L.control({ position: "bottomright" });
+
+      legend.onAdd = function (map) {
+        var div = L.DomUtil.create("div", "info legend"),
+          grades = ["Tinggi", "Sedang", "Rendah"],
+          colors = ["green", "orange", "red"];
+
+        div.innerHTML += "<h4>Legenda</h4>";
+        // loop through our density intervals and generate a label with a colored square for each interval
+        for (var i = 0; i < grades.length; i++) {
+          div.innerHTML +=
+            '<i style="background:' +
+            colors[i] +
+            '"></i> ' +
+            grades[i] +
+            "<br>";
+        }
+        return div;
+      };
+
+      legend.addTo(map);
+
+      // --- Analisis dan Pembuatan Grafik dengan Chart.js ---
+      // Update chart data berdasarkan hasil prediksi
+      var chartData = {
+        tinggi: regions.filter(r => r.potential === "Tinggi").length,
+        sedang: regions.filter(r => r.potential === "Sedang").length,
+        rendah: regions.filter(r => r.potential === "Rendah").length
+      };
+
+      // Bar Chart
+      var ctx1 = document.getElementById('potentialBarChart');
+      if (ctx1) {
+        new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['Potensi Tinggi', 'Potensi Sedang', 'Potensi Rendah'],
+            datasets: [{
+              label: 'Jumlah Wilayah',
+              data: [chartData.tinggi, chartData.sedang, chartData.rendah],
+              backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+      }
+
+      // Pie Chart
+      var ctx2 = document.getElementById('potentialPieChart');
+      if (ctx2) {
+        new Chart(ctx2, {
+          type: 'pie',
+          data: {
+            labels: ['Potensi Tinggi', 'Potensi Sedang', 'Potensi Rendah'],
+            datasets: [{
+              data: [chartData.tinggi, chartData.sedang, chartData.rendah],
+              backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+            }]
+          },
+          options: {
+            responsive: true
+          }
+        });
+      }
+
+      // Function to generate prediction status for 9 types
+      function generatePredictionStatus(data) {
+        var statusGrid = document.getElementById('predictionStatusGrid');
+        var predictionTypes = [
+          {
+            name: '1. 🗺️ Prediksi Potensi Wilayah',
+            description: 'Menganalisis potensi pendaftaran berdasarkan kecamatan, kabupaten, dan jalur pendaftaran',
+            dataRequired: ['ASAL KEC.', 'ASAL KAB.', 'ASAL PROV.', 'TAHUN LULUS SEKOLAH', 'JALUR DAFTAR'],
+            status: data && data.regions && data.regions.length > 0 ? 'available' : 'missing',
+            purpose: 'Mengidentifikasi wilayah dengan potensi tinggi untuk fokus strategi pemasaran dan rekrutmen mahasiswa baru'
+          },
+          {
+            name: '2. 👥 Prediksi Berdasarkan Gender',
+            description: 'Memprediksi jumlah pendaftar laki-laki dan perempuan per wilayah',
+            dataRequired: ['JENIS KELAMIN', 'ASAL KEC.', 'ASAL KAB.', 'ASAL SEKOLAH', 'JURUSAN 1-3'],
+            status: data && data.summary && data.summary.predicted_male_ratio !== undefined ? 'available' : 'missing',
+            purpose: 'Membantu perencanaan fasilitas dan program yang sesuai dengan komposisi gender mahasiswa'
+          },
+          {
+            name: '3. 🎓 Prediksi Kelulusan',
+            description: 'Memperkirakan tingkat kelulusan dan daftar ulang mahasiswa',
+            dataRequired: ['LULUS', 'DAFTAR ULANG', 'JURUSAN 1-3', 'KELAS KULIAH', 'TAHUN LULUS SEKOLAH'],
+            status: data && data.summary && data.summary.average_graduation_rate !== undefined ? 'available' : 'missing',
+            purpose: 'Memperkirakan tingkat retensi mahasiswa dan keberhasilan program akademik'
+          },
+          {
+            name: '4. 🛤️ Prediksi Jalur Pendaftaran',
+            description: 'Menganalisis potensi berdasarkan jalur pendaftaran yang dipilih',
+            dataRequired: ['JALUR DAFTAR', 'ASAL SEKOLAH', 'TAHUN LULUS SEKOLAH', 'JURUSAN 1-3'],
+            status: data && data.regions && data.regions[0] && data.regions[0].detailed_predictions ? 'available' : 'missing',
+            purpose: 'Mengoptimalkan strategi penerimaan mahasiswa berdasarkan jalur yang paling efektif'
+          },
+          {
+            name: '5. ⚠️ Prediksi Dropout',
+            description: 'Memperkirakan kemungkinan mahasiswa mengundurkan diri',
+            dataRequired: ['MENGUNDURKAN DIRI', 'ALASAN MENGUNDURKAN DIRI', 'JURUSAN 1-3', 'PINDAH DARI PRODI'],
+            status: data && data.summary && data.summary.average_dropout_risk !== undefined ? 'available' : 'missing',
+            purpose: 'Mengidentifikasi faktor risiko untuk program retensi dan dukungan mahasiswa'
+          },
+          {
+            name: '6. 🎯 Kesesuaian Jurusan',
+            description: 'Menganalisis relevansi pilihan jurusan dengan latar belakang sekolah',
+            dataRequired: ['JURUSAN 1-3', 'JURUSAN SEKOLAH', 'TAHUN LULUS SEKOLAH', 'ASAL SEKOLAH'],
+            status: data && data.regions && data.regions[0] && data.regions[0].detailed_predictions && data.regions[0].detailed_predictions.program_diversity ? 'available' : 'limited',
+            purpose: 'Membantu konseling akademik dan penyesuaian kurikulum berdasarkan latar belakang pendidikan'
+          },
+          {
+            name: '7. 💬 Pengaruh Rekomendasi',
+            description: 'Menganalisis dampak rekomendasi terhadap keputusan pendaftaran',
+            dataRequired: ['MENDAPATKAN INFORMASI DARI', 'NAMA REKOM', 'KONTAK REKOM', 'HUBUNGAN REKOM'],
+            status: 'limited',
+            purpose: 'Mengoptimalkan strategi word-of-mouth marketing dan program referral'
+          },
+          {
+            name: '8. 🏫 Prediksi Kelas Kuliah',
+            description: 'Memprediksi pilihan kelas berdasarkan jalur dan data pribadi',
+            dataRequired: ['KELAS KULIAH', 'JALUR DAFTAR', 'JURUSAN 1-3'],
+            status: data && data.regions && data.regions[0] && data.regions[0].detailed_predictions ? 'available' : 'missing',
+            purpose: 'Merencanakan kapasitas kelas dan jadwal kuliah berdasarkan prediksi permintaan'
+          },
+          {
+            name: '9. 🔄 Prediksi Pindah Prodi',
+            description: 'Memperkirakan kemungkinan mahasiswa pindah program studi',
+            dataRequired: ['PINDAH DARI PRODI', 'JURUSAN 1-3', 'LULUS'],
+            status: 'limited',
+            purpose: 'Mengantisipasi perpindahan mahasiswa dan menyesuaikan kapasitas program studi'
+          }
+        ];
+
+        var statusHtml = '';
+        predictionTypes.forEach(function(type) {
+          var statusIcon, statusColor, statusText, reasonText;
+
+          if (type.status === 'available') {
+            statusIcon = '✅';
+            statusColor = '#28a745';
+            statusText = 'Tersedia';
+            reasonText = 'Data lengkap dan hasil prediksi berhasil dihasilkan dengan tingkat akurasi tinggi';
+          } else if (type.status === 'limited') {
+            statusIcon = '⚠️';
+            statusColor = '#ffc107';
+            statusText = 'Terbatas';
+            reasonText = 'Data tersedia namun tidak lengkap, hasil prediksi mungkin kurang akurat atau menggunakan estimasi';
+          } else {
+            statusIcon = '❌';
+            statusColor = '#dc3545';
+            statusText = 'Tidak Tersedia';
+            reasonText = 'Data tidak mencukupi, kolom yang dibutuhkan tidak ada, atau format data tidak sesuai standar';
+          }
+
+          statusHtml += '<div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid ' + statusColor + '; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">' +
+            '<div style="display: flex; align-items: center; margin-bottom: 10px;">' +
+            '<span style="font-size: 18px; margin-right: 10px;">' + statusIcon + '</span>' +
+            '<strong style="color: ' + statusColor + '; font-size: 14px;">' + type.name + '</strong>' +
+            '</div>' +
+            '<p style="margin: 8px 0; font-size: 13px; color: #555; line-height: 1.4;">' + type.description + '</p>' +
+            '<div style="background: #f8f9fa; padding: 8px; border-radius: 4px; margin: 8px 0;">' +
+            '<p style="margin: 0; font-size: 12px; color: #666; font-weight: bold;">🎯 Fungsi & Manfaat:</p>' +
+            '<p style="margin: 4px 0 0 0; font-size: 11px; color: #666; line-height: 1.3;">' + type.purpose + '</p>' +
+            '</div>' +
+            '<div style="margin-top: 10px;">' +
+            '<span style="font-size: 12px; color: ' + statusColor + '; font-weight: bold;">📊 Status: ' + statusText + '</span><br>' +
+            '<span style="font-size: 11px; color: #666; line-height: 1.3;">' + reasonText + '</span>' +
+            '</div>' +
+            '<details style="margin-top: 10px;">' +
+            '<summary style="font-size: 11px; color: #007bff; cursor: pointer; font-weight: bold;">📋 Data yang Dibutuhkan</summary>' +
+            '<ul style="font-size: 10px; color: #666; margin: 8px 0; padding-left: 20px; line-height: 1.4;">';
+
+          type.dataRequired.forEach(function(req) {
+            statusHtml += '<li style="margin: 2px 0;">' + req + '</li>';
+          });
+
+          statusHtml += '</ul></details>';
+
+          // Add specific reasons for missing data if status is missing
+          if (type.status === 'missing') {
+            statusHtml += '<div style="background: #fff3cd; padding: 8px; border-radius: 4px; margin-top: 8px; border-left: 3px solid #ffc107;">' +
+              '<p style="margin: 0; font-size: 11px; color: #856404; font-weight: bold;">⚠️ Kemungkinan Penyebab:</p>' +
+              '<ul style="font-size: 10px; color: #856404; margin: 4px 0; padding-left: 15px;">' +
+              '<li>Data historis tidak mencukupi (minimal 1-2 tahun)</li>' +
+              '<li>Kolom data yang dibutuhkan tidak ada dalam file upload</li>' +
+              '<li>Format data tidak sesuai atau mengandung nilai kosong</li>' +
+              '<li>Tahun target terlalu jauh dari data yang tersedia</li>' +
+              '</ul>' +
+              '</div>';
+          }
+
+          statusHtml += '</div>';
+        });
+
+        statusGrid.innerHTML = statusHtml;
+      }
+
+      // Tampilkan ringkasan jika ada data prediksi
+      if (predictionData && predictionData.summary) {
+        var summaryHtml = '<div style="background: #f8f9fa; padding: 15px; margin-top: 20px; border-radius: 5px;">' +
+          '<h4>Ringkasan Hasil Prediksi</h4>' +
+          '<p><strong>Total Prediksi Pendaftar:</strong> ' + predictionData.summary.total_predicted_applicants + '</p>' +
+          '<p><strong>Wilayah Potensi Tinggi:</strong> ' + predictionData.summary.high_potential_regions + '</p>' +
+          '<p><strong>Wilayah Potensi Sedang:</strong> ' + predictionData.summary.medium_potential_regions + '</p>' +
+          '<p><strong>Wilayah Potensi Rendah:</strong> ' + predictionData.summary.low_potential_regions + '</p>' +
+          '<p><strong>Akurasi Model:</strong> ' + Math.round(predictionData.summary.model_accuracy * 100) + '%</p>' +
+          '</div>';
+
+        document.querySelector('.container').insertAdjacentHTML('beforeend', summaryHtml);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Potensi Market - Advanced Analytics Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+      body {
+        background-color: #f8f9fa;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+      }
+      .metric-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease;
+      }
+      .metric-card:hover {
+        transform: translateY(-5px);
+      }
+      .metric-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #667eea;
+      }
+      .chart-container {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+      }
+      .prediction-result {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-bottom: 1rem;
+      }
+      .feature-importance {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .loading-spinner {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-header">
+      <div class="container">
+        <h1><i class="fas fa-chart-line"></i> Advanced Analytics Dashboard</h1>
+        <p class="lead">
+          Analisis Prediksi Potensi Market dengan Teknik Machine Learning
+          Canggih
+        </p>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+      <!-- Metrics Row -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="metric-card">
+            <h6><i class="fas fa-users"></i> Total Data</h6>
+            <div class="metric-value" id="total-data">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card">
+            <h6><i class="fas fa-chart-bar"></i> Model Accuracy</h6>
+            <div class="metric-value" id="model-accuracy">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card">
+            <h6><i class="fas fa-bullseye"></i> Prediksi Tinggi</h6>
+            <div class="metric-value" id="high-predictions">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="metric-card">
+            <h6><i class="fas fa-clock"></i> Last Update</h6>
+            <div class="metric-value" id="last-update">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-header">
+              <h5><i class="fas fa-cogs"></i> Kontrol Analisis</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <label class="form-label">Pilih Model</label>
+                  <select class="form-select" id="model-select">
+                    <option value="ensemble">Ensemble Model</option>
+                    <option value="neural">Neural Network</option>
+                    <option value="prophet">Prophet Forecast</option>
+                    <option value="xgboost">XGBoost Optimized</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Periode Analisis</label>
+                  <select class="form-select" id="period-select">
+                    <option value="1month">1 Bulan</option>
+                    <option value="3months">3 Bulan</option>
+                    <option value="6months">6 Bulan</option>
+                    <option value="1year">1 Tahun</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Wilayah</label>
+                  <select class="form-select" id="region-select">
+                    <option value="all">Semua Wilayah</option>
+                    <option value="jakarta">Jakarta</option>
+                    <option value="bandung">Bandung</option>
+                    <option value="surabaya">Surabaya</option>
+                    <option value="yogyakarta">Yogyakarta</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">&nbsp;</label>
+                  <button class="btn btn-primary w-100" onclick="runAnalysis()">
+                    <i class="fas fa-play"></i> Jalankan Analisis
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div class="text-center loading-spinner" id="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Memproses analisis canggih...</p>
+      </div>
+
+      <!-- Results Section -->
+      <div class="row" id="results-section" style="display: none">
+        <!-- Prediction Results -->
+        <div class="col-md-6">
+          <div class="prediction-result">
+            <h4><i class="fas fa-crystal-ball"></i> Hasil Prediksi</h4>
+            <div id="prediction-details"></div>
+          </div>
+        </div>
+
+        <!-- Feature Importance -->
+        <div class="col-md-6">
+          <div class="feature-importance">
+            <h5><i class="fas fa-info-circle"></i> Feature Importance</h5>
+            <div id="feature-importance-plot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h5><i class="fas fa-chart-area"></i> Tren Potensi Market</h5>
+            <div id="trend-chart"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="chart-container">
+            <h5><i class="fas fa-chart-pie"></i> Distribusi Prediksi</h5>
+            <div id="distribution-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="chart-container">
+            <h5><i class="fas fa-map-marked-alt"></i> Pemetaan Wilayah</h5>
+            <div id="mapping-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Initialize dashboard
+      document.addEventListener("DOMContentLoaded", function () {
+        loadInitialData();
+      });
+
+      function loadInitialData() {
+        fetch("/api/dashboard-metrics")
+          .then((response) => response.json())
+          .then((data) => {
+            document.getElementById("total-data").textContent =
+              data.total_data.toLocaleString();
+            document.getElementById("model-accuracy").textContent =
+              (data.accuracy * 100).toFixed(1) + "%";
+            document.getElementById("high-predictions").textContent =
+              data.high_predictions.toLocaleString();
+            document.getElementById("last-update").textContent = new Date(
+              data.last_update
+            ).toLocaleDateString("id-ID");
+          });
+      }
+
+      function runAnalysis() {
+        const model = document.getElementById("model-select").value;
+        const period = document.getElementById("period-select").value;
+        const region = document.getElementById("region-select").value;
+
+        document.getElementById("loading-spinner").style.display = "block";
+        document.getElementById("results-section").style.display = "none";
+
+        fetch("/api/run-advanced-analysis", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ model, period, region }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            displayResults(data);
+            document.getElementById("loading-spinner").style.display = "none";
+            document.getElementById("results-section").style.display = "block";
+          });
+      }
+
+      function displayResults(data) {
+        // Display prediction details
+        document.getElementById("prediction-details").innerHTML = `
+                <h3>${data.prediction_value}%</h3>
+                <p>Tingkat Potensi Market</p>
+                <small>Confidence: ${data.confidence}%</small>
+            `;
+
+        // Create feature importance plot
+        const features = Object.keys(data.feature_importance);
+        const importance = Object.values(data.feature_importance);
+
+        const featureData = [
+          {
+            x: features,
+            y: importance,
+            type: "bar",
+            marker: { color: "#667eea" },
+          },
+        ];
+
+        const layout = {
+          title: "Feature Importance",
+          xaxis: { title: "Features" },
+          yaxis: { title: "Importance Score" },
+        };
+
+        Plotly.newPlot("feature-importance-plot", featureData, layout);
+
+        // Create trend chart
+        const trendData = [
+          {
+            x: data.trend_data.dates,
+            y: data.trend_data.values,
+            type: "scatter",
+            mode: "lines+markers",
+            line: { color: "#667eea", width: 3 },
+          },
+        ];
+
+        const trendLayout = {
+          title: "Tren Potensi Market",
+          xaxis: { title: "Tanggal" },
+          yaxis: { title: "Potensi (%)" },
+        };
+
+        Plotly.newPlot("trend-chart", trendData, trendLayout);
+
+        // Create distribution chart
+        const distributionData = [
+          {
+            labels: ["Tinggi", "Sedang", "Rendah"],
+            values: data.distribution,
+            type: "pie",
+            marker: { colors: ["#667eea", "#764ba2", "#f093fb"] },
+          },
+        ];
+
+        const distributionLayout = {
+          title: "Distribusi Prediksi",
+        };
+
+        Plotly.newPlot(
+          "distribution-chart",
+          distributionData,
+          distributionLayout
+        );
+      }
+    </script>
+  </body>
+</html>

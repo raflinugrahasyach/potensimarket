@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Calon Mahasiswa - Universitas Abdurrab</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <input type="checkbox" id="sidebar-toggle" />
+
+    <nav class="sidebar">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('prediksi_potensi') }}">Prediksi Potensi</a>
+      <a href="{{ url_for('data_calon_mahasiswa') }}" class="active"
+        >Data Mahasiswa</a
+      >
+      <a href="{{ url_for('laporan_dan_statistik') }}">Laporan & Statistik</a>
+      <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </nav>
+
+    <main class="main-content">
+      <div class="container">
+        <header>
+          <label for="sidebar-toggle" class="hamburger">
+            <svg viewBox="0 0 32 32">
+              <path
+                class="line line-top-bottom"
+                d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+              ></path>
+              <path class="line" d="M7 16 27 16"></path>
+            </svg>
+          </label>
+          <h1>Data Calon Mahasiswa</h1>
+        </header>
+
+        <div class="upload-section">
+          <h3>Unggah Data Calon Mahasiswa</h3>
+          <div class="template-info">
+            <h4>Template Kolom yang Dibutuhkan:</h4>
+            <p>
+              File Excel harus memiliki kolom dengan nama berikut (urutan tidak
+              harus sama):
+            </p>
+            <div class="template-columns">
+              <div class="column-group">
+                <h5>Kolom Wajib:</h5>
+                <ul>
+                  <li><strong>NO</strong></li>
+                  <li><strong>NAMA</strong> (wajib diisi)</li>
+                  <li><strong>NO. PENDAFTARAN</strong> (wajib diisi)</li>
+                  <li><strong>ASAL SEKOLAH</strong> (wajib diisi)</li>
+                </ul>
+              </div>
+              <div class="column-group">
+                <h5>Kolom Data Diri:</h5>
+                <ul>
+                  <li><strong>TGL. DAFTAR</strong></li>
+                  <li><strong>JENIS KELAMIN</strong></li>
+                  <li><strong>GEL.</strong></li>
+                  <li><strong>ASAL KEC.</strong></li>
+                  <li><strong>ASAL KAB.</strong></li>
+                  <li><strong>ASAL PROV.</strong></li>
+                  <li><strong>ASAL SEKOLAH</strong></li>
+                  <li><strong>TAHUN LULUS SEKOLAH</strong></li>
+                  <li><strong>JURUSAN SEKOLAH</strong></li>
+                </ul>
+              </div>
+              <div class="column-group">
+                <h5>Kolom Pilihan:</h5>
+                <ul>
+                  <li><strong>JURUSAN 1</strong></li>
+                  <li><strong>JURUSAN 2</strong></li>
+                  <li><strong>JURUSAN 3</strong></li>
+                  <li><strong>JALUR DAFTAR</strong></li>
+                  <li><strong>KELAS KULIAH</strong></li>
+                </ul>
+              </div>
+              <div class="column-group">
+                <h5>Kolom Orang Tua:</h5>
+                <ul>
+                  <li><strong>NAMA ORTU</strong></li>
+                  <li><strong>KONTAK ORTU</strong></li>
+                </ul>
+              </div>
+              <div class="column-group">
+                <h5>Kolom Rekomendasi:</h5>
+                <ul>
+                  <li><strong>MENDAPATKAN INFORMASI DARI</strong></li>
+                  <li><strong>DIREKOMENDASIKAN OLEH</strong></li>
+                  <li><strong>KONTAK</strong></li>
+                  <li><strong>HUBUNGAN</strong></li>
+                </ul>
+              </div>
+              <div class="column-group">
+                <h5>Kolom Status:</h5>
+                <ul>
+                  <li><strong>MENGUNDURKAN DIRI</strong></li>
+                  <li><strong>ALASAN MENGUNDURKAN DIRI</strong></li>
+                  <li><strong>PINDAH DARI PRODI</strong></li>
+                  <li><strong>UPLOAD BERKAS</strong></li>
+                  <li><strong>STATUS</strong> (LULUS/DAFTAR ULANG)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="template-download">
+              <p><strong>Download Template:</strong></p>
+              <a
+                href="{{ url_for('static', filename='templates/template_data_calon_mahasiswa.xlsx') }}"
+                class="btn btn-info"
+                download
+              >
+                Download Template Excel
+              </a>
+            </div>
+          </div>
+          <form
+            action="{{ url_for('unggah_data') }}"
+            method="post"
+            enctype="multipart/form-data"
+          >
+            <label for="year"
+              >Tahun (fleksibel - hingga 100 tahun ke belakang dari tahun saat
+              ini):</label
+            >
+            <select name="year" id="year" required></select>
+            <small
+              style="
+                color: #666;
+                font-size: 12px;
+                display: block;
+                margin-top: 5px;
+              "
+            >
+              * Dapat mengunggah data untuk tahun saat ini dan hingga 100 tahun
+              ke belakang
+            </small>
+            <small
+              style="
+                color: #dc3545;
+                font-size: 12px;
+                display: block;
+                margin-top: 5px;
+              "
+            >
+              ⚠️ Data untuk tahun mendatang tidak diperbolehkan karena setiap
+              tahun user akan mengunggah data aktual
+            </small>
+            <small
+              style="
+                color: #28a745;
+                font-size: 12px;
+                display: block;
+                margin-top: 5px;
+              "
+            >
+              ✅ Sistem mendukung data historis yang jauh untuk analisis
+              prediksi yang lebih akurat
+            </small>
+            <br /><br />
+
+            <input
+              type="file"
+              name="file"
+              accept=".csv, .xls, .xlsx"
+              required
+            />
+            <button type="submit" class="btn">Unggah File</button>
+          </form>
+          {% with messages = get_flashed_messages() %} {% if messages %}
+          <div class="flash-messages">
+            <ul>
+              {% for message in messages %}
+              <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %} {% endwith %} {% if upload_info %}
+          <div class="upload-info">
+            <h4>Informasi Unggahan Terakhir:</h4>
+            <p><strong>Nama File:</strong> {{ upload_info.filename }}</p>
+            <p><strong>Tipe File:</strong> {{ upload_info.filetype }}</p>
+            <p><strong>Jumlah Data:</strong> {{ upload_info.num_records }}</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="table-area">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>NO</th>
+                  <th>NAMA</th>
+                  <th>NO. PENDAFTARAN</th>
+                  <th>JURUSAN 1</th>
+                  <th>ASAL SEKOLAH</th>
+                  <th>TAHUN LULUS SEKOLAH</th>
+                  <th>JALUR DAFTAR</th>
+                  <th>STATUS</th>
+                  <th>TAHUN</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in students %}
+                <tr>
+                  <td>{{ student.no or '-' }}</td>
+                  <td>{{ student.nama or '-' }}</td>
+                  <td>{{ student.no_pendaftaran or '-' }}</td>
+                  <td>{{ student.jurusan_1 or '-' }}</td>
+                  <td>{{ student.asal_sekolah or '-' }}</td>
+                  <td>{{ student.tahun_lulus_sekolah or '-' }}</td>
+                  <td>{{ student.jalur_daftar or '-' }}</td>
+                  <td>{{ student.status or '-' }}</td>
+                  <td>{{ student.tahun or '-' }}</td>
+                  <td>
+                    <button
+                      class="btn btn-secondary"
+                      onclick="showDetail('{{ student.id }}')"
+                    >
+                      Detail
+                    </button>
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="10">
+                    Tidak ada data untuk ditampilkan. Silakan unggah file.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal untuk detail -->
+    <div id="detailModal" class="modal" style="display: none">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>Detail Calon Mahasiswa</h2>
+        <div id="detailContent">
+          <!-- Detail akan diisi oleh JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 Universitas Abdurrab. All rights reserved.</p>
+    </footer>
+
+    <style>
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.4);
+      }
+
+      .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 600px;
+        border-radius: 10px;
+      }
+
+      .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close:hover {
+        color: #000;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .detail-item {
+        margin: 5px 0;
+      }
+
+      .detail-label {
+        font-weight: bold;
+        color: #333;
+      }
+    </style>
+
+    <script>
+      const yearSelect = document.getElementById("year");
+      if (yearSelect) {
+        const currentYear = new Date().getFullYear();
+        // Allow up to 100 years back from current year
+        const minYear = currentYear - 100;
+        for (let year = currentYear; year >= minYear; year--) {
+          const option = document.createElement("option");
+          option.value = year;
+          option.textContent = year;
+          yearSelect.appendChild(option);
+        }
+      }
+
+      function showDetail(studentId) {
+        // Fetch student details via AJAX
+        fetch(`/api/student/${studentId}`)
+          .then((response) => response.json())
+          .then((data) => {
+            const content = document.getElementById("detailContent");
+            content.innerHTML = `
+              <div class="detail-grid">
+                <div class="detail-item"><span class="detail-label">NO:</span> ${
+                  data.no || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">NAMA:</span> ${
+                  data.nama || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">NO. PENDAFTARAN:</span> ${
+                  data.no_pendaftaran || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">TGL. DAFTAR:</span> ${
+                  data.tgl_daftar || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JENIS KELAMIN:</span> ${
+                  data.jenis_kelamin || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">GEL.:</span> ${
+                  data.gel || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JURUSAN 1:</span> ${
+                  data.jurusan_1 || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JURUSAN 2:</span> ${
+                  data.jurusan_2 || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JURUSAN 3:</span> ${
+                  data.jurusan_3 || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">ASAL KEC.:</span> ${
+                  data.asal_kec || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">ASAL KAB.:</span> ${
+                  data.asal_kab || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">ASAL PROV.:</span> ${
+                  data.asal_prov || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">ASAL SEKOLAH:</span> ${
+                  data.asal_sekolah || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">TAHUN LULUS SEKOLAH:</span> ${
+                  data.tahun_lulus_sekolah || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JURUSAN SEKOLAH:</span> ${
+                  data.jurusan_sekolah || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">JALUR DAFTAR:</span> ${
+                  data.jalur_daftar || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">KELAS KULIAH:</span> ${
+                  data.kelas_kuliah || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">NAMA ORTU:</span> ${
+                  data.nama_ortu || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">KONTAK ORTU:</span> ${
+                  data.kontak_ortu || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">MENDAPATKAN INFORMASI DARI:</span> ${
+                  data.info_dari || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">NAMA REKOM:</span> ${
+                  data.direkomendasikan_oleh || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">KONTAK REKOM:</span> ${
+                  data.kontak || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">HUBUNGAN REKOM:</span> ${
+                  data.hubungan || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">MENGUNDURKAN DIRI:</span> ${
+                  data.mengundurkan_diri || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">ALASAN MENGUNDURKAN DIRI:</span> ${
+                  data.alasan_mengundurkan_diri || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">PINDAH DARI PRODI:</span> ${
+                  data.pindah_dari_prodi || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">UPLOAD BERKAS:</span> ${
+                  data.upload_berkas || "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">LULUS:</span> ${
+                  data.status == "LULUS" ? "✓" : "-"
+                }</div>
+                <div class="detail-item"><span class="detail-label">DAFTAR ULANG:</span> ${
+                  data.status == "DAFTAR ULANG" ? "✓" : "-"
+                }</div>
+              </div>
+            `;
+            document.getElementById("detailModal").style.display = "block";
+          });
+      }
+
+      function closeModal() {
+        document.getElementById("detailModal").style.display = "none";
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        const modal = document.getElementById("detailModal");
+        if (event.target == modal) {
+          modal.style.display = "none";
+        }
+      };
+    </script>
+  </body>
+</html>
